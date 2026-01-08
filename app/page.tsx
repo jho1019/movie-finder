@@ -2,6 +2,13 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import RecommendationResult from './components/RecommendationResult';
+
+interface Movie {
+  title: string;
+  release_year: string;
+  content: string;
+}
 
 export default function Home() {
   const [formData, setFormData] = useState({
@@ -10,6 +17,7 @@ export default function Home() {
     movieTone: ''
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [recommendedMovie, setRecommendedMovie] = useState<Movie | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,9 +34,9 @@ export default function Home() {
 
       const data = await response.json();
 
-      if (data.success) {
-        console.log('Success! Server response:', data);
-        // TODO: Handle successful response (e.g., show recommendations)
+      if (data.success && data.data && data.data.length > 0) {
+        console.log('Top match:', data.data[0]);
+        setRecommendedMovie(data.data[0]);
       } else {
         console.error('Server error:', data.message);
       }
@@ -38,6 +46,23 @@ export default function Home() {
       setIsLoading(false);
     }
   };
+
+  const handleGoAgain = () => {
+    setRecommendedMovie(null);
+    setFormData({
+      favoriteMovie: '',
+      moviePreference: '',
+      movieTone: ''
+    });
+  };
+
+  if (recommendedMovie) {
+    return (
+      <main className="min-h-screen flex items-center justify-center p-6">
+        <RecommendationResult movie={recommendedMovie} onGoAgain={handleGoAgain} />
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen flex items-center justify-center p-6">
